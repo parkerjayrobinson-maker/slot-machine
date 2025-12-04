@@ -1,0 +1,257 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Neon Slots — Fast Blur Spin</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{ --bg:#05030a; --neon-pink:#ff3cff; --neon-cyan:#00fff6; --neon-green:#37ff7a; }
+html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#05030a,#071026 60%);color:#e9f3ff;display:flex;align-items:center;justify-content:center}
+.app{width:980px;max-width:calc(100% - 24px);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:16px;padding:22px;display:grid;grid-template-columns:440px 1fr;gap:20px}
+.slot-area{display:flex;flex-direction:column;gap:14px}
+.machine{width:420px;background:linear-gradient(180deg,#0b0f1a,#06101a);border-radius:12px;padding:18px;display:flex;gap:14px;position:relative}
+.reels{display:flex;gap:8px;padding:6px;border-radius:10px}
+.window{width:120px;height:156px;background:linear-gradient(180deg,rgba(0,0,0,0.25),rgba(255,255,255,0.02));border-radius:8px;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;position:relative}
+.reel{width:100%;display:block}
+.strip{display:flex;flex-direction:column;gap:0;align-items:center;will-change:transform;transition: filter 0.05s;}
+.strip.spinning{filter: blur(3px);}
+.symbol{height:52px;width:100%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;color:#fff}
+.lever-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin-left:auto}
+.lever{width:52px;height:160px;background:linear-gradient(180deg,#041018,#081424);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;padding:8px;cursor:pointer}
+.lever-handle{width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,var(--neon-pink),#ff2bd5);transform-origin:center top}
+.lever-base{position:absolute;bottom:10px;left:0;right:0;height:6px;border-radius:6px}
+.pull{animation: pull 650ms cubic-bezier(.2,.9,.3,1)}
+@keyframes pull{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(34px) rotate(18deg)}60%{transform:translateY(18px) rotate(8deg)}100%{transform:translateY(0) rotate(0)}}
+.neon-title{font-family:Orbitron,monospace;color:var(--neon-pink);font-weight:700;font-size:24px}
+.controls{padding:14px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.02))}
+button.primary{background:linear-gradient(180deg,var(--neon-green),#10d059);color:#001;padding:10px 16px;border-radius:10px;border:none;cursor:pointer}
+button.secondary{background:transparent;color:var(--neon-cyan);border:1px solid rgba(0,255,246,0.12);padding:8px 12px;border-radius:8px;cursor:pointer}
+.result{margin-top:10px;font-size:16px;padding:10px;border-radius:8px;background:linear-gradient(180deg,rgba(0,0,0,0.18),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02)}
+@media (max-width:900px){.app{grid-template-columns:1fr;padding:12px}}
+</style>
+</head>
+<body>
+<div class="app" role="application">
+  <div class="slot-area">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="neon-title">NEON SLOTS</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.6)">Bet wisely</div>
+    </div>
+
+
+    <div class="machine" aria-hidden="false">
+      <div class="reels" id="reels">
+        <div class="window" data-reel="0"><div class="reel strip" id="strip-0"></div></div>
+        <div class="window" data-reel="1"><div class="reel strip" id="strip-1"></div></div>
+        <div class="window" data-reel="2"><div class="reel strip" id="strip-2"></div></div>
+      </div>
+
+
+      <div class="lever-wrap" style="margin-left:auto">
+        <div class="lever" id="lever" title="Pull lever">
+          <div id="leverHandle" class="lever-handle" role="button" aria-label="Pull lever"></div>
+          <div class="lever-base"></div>
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.6)">Pull to spin</div>
+      </div>
+    </div>
+
+
+    <div style="width:100%;display:flex;gap:10px;align-items:center">
+      <div class="result" id="resultBox">Balance: <span id="balanceText">$200</span> · Last: <span id="lastResult">—</span></div>
+      <div class="result" id="betPreview">Bet: $<span id="currentBetView">10</span></div>
+    </div>
+  </div>
+
+
+  <div class="controls">
+    <div style="font-weight:700;color:var(--neon-cyan);margin-bottom:6px">Controls</div>
+    <div style="font-size:20px;color:var(--neon-green);font-weight:700;margin-bottom:8px">Balance: <span id="balance">$200</span></div>
+
+
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+      <label for="betAmount" style="font-size:13px;color:rgba(255,255,255,0.8)">Bet amount</label>
+      <input id="betAmount" type="number" min="1" step="1" value="10" style="width:120px" />
+      <button id="maxBetBtn" class="secondary">Max</button>
+      <button id="spinBtn" class="primary" style="margin-left:auto">SPIN</button>
+    </div>
+
+
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="demoWin" class="secondary">Demo Win</button>
+      <button id="resetBtn" class="secondary" style="margin-left:auto">Reset Balance</button>
+    </div>
+    <div style="margin-top:12px;font-size:13px;color:rgba(255,255,255,0.7)">Three 7️⃣ = 50× · Three 💎 = 25× · Three ⭐ = 10× · Two match = 2×</div>
+  </div>
+</div>
+
+
+<script>
+const SYMBOLS = [
+  {id:'7', icon:'7️⃣', weight:2, mult:50},
+  {id:'diamond', icon:'💎', weight:4, mult:25},
+  {id:'star', icon:'⭐', weight:8, mult:10},
+  {id:'cherry', icon:'🍒', weight:16, mult:5},
+  {id:'lemon', icon:'🍋', weight:18, mult:5},
+  {id:'grape', icon:'🍇', weight:18, mult:5},
+  {id:'clover', icon:'🍀', weight:24, mult:5}
+];
+const weightedPool = [];
+SYMBOLS.forEach(s => { for (let i=0;i<s.weight;i++) weightedPool.push(s); });
+
+
+const REEL_COUNT = 3;
+const VISIBLE = 3;
+const SYMBOL_H = 52;
+const CYCLES = 8;
+let balance = 200;
+let spinning = false;
+
+
+const stripEls = [];
+for (let i=0;i<REEL_COUNT;i++) stripEls.push(document.getElementById('strip-'+i));
+const balanceEl = document.getElementById('balance');
+const balanceText = document.getElementById('balanceText');
+const spinBtn = document.getElementById('spinBtn');
+const betAmountInput = document.getElementById('betAmount');
+const maxBetBtn = document.getElementById('maxBetBtn');
+const resultBox = document.getElementById('resultBox');
+const lastResult = document.getElementById('lastResult');
+const currentBetView = document.getElementById('currentBetView');
+const lever = document.getElementById('lever');
+const leverHandle = document.getElementById('leverHandle');
+const demoWin = document.getElementById('demoWin');
+const resetBtn = document.getElementById('resetBtn');
+
+
+function updateBalanceUI(){ balanceEl.textContent = '$' + balance; balanceText.textContent = '$' + balance; }
+updateBalanceUI();
+currentBetView.textContent = betAmountInput.value;
+
+
+function buildStrips(){
+  for (let r=0;r<REEL_COUNT;r++){
+    const strip = stripEls[r];
+    strip.innerHTML = '';
+    const base = [];
+    for (let j=0;j<30;j++) base.push(weightedPool[Math.floor(Math.random()*weightedPool.length)]);
+    const full = [];
+    for (let c=0;c<CYCLES;c++) for (const s of base) full.push(s);
+    for (const s of full){
+      const div = document.createElement('div'); div.className='symbol'; div.textContent=s.icon; strip.appendChild(div);
+    }
+    for (let e=0;e<VISIBLE+6;e++){
+      const s = weightedPool[Math.floor(Math.random()*weightedPool.length)];
+      const div = document.createElement('div'); div.className='symbol'; div.textContent=s.icon; strip.appendChild(div);
+    }
+    strip.style.transition = 'none';
+    strip.style.transform = `translateY(${SYMBOL_H}px)`;
+    void strip.offsetHeight;
+  }
+}
+buildStrips();
+
+
+function chooseSymbol(){ return weightedPool[Math.floor(Math.random()*weightedPool.length)]; }
+function findTargetIndexInStrip(stripEl, targetIcon){
+  const children = Array.from(stripEl.children);
+  for (let k=children.length-1;k>=0;k--) if (children[k].textContent === targetIcon) return k;
+  return Math.floor(children.length * Math.random());
+}
+
+
+function animateStripTo(strip, targetTranslateY, duration){
+  strip.classList.add('spinning'); // add blur
+  strip.style.transition = 'none';
+  void strip.offsetHeight;
+  requestAnimationFrame(()=>{
+    strip.style.transition = `transform ${duration}ms cubic-bezier(.05,.8,.2,1)`;
+    strip.style.transform = `translateY(${targetTranslateY}px)`;
+  });
+  setTimeout(()=>strip.classList.remove('spinning'), duration);
+}
+
+
+async function spin(){
+  if (spinning) return;
+  const bet = Math.max(1, Math.floor(Number(betAmountInput.value) || 1));
+  if (bet > balance){ alert('Not enough balance for that bet.'); return; }
+  spinning = true;
+  spinBtn.disabled = true;
+  lever.classList.add('pull');
+  setTimeout(()=>lever.classList.remove('pull'),700);
+  maxBetBtn.disabled = true; demoWin.disabled = true; resetBtn.disabled = true; betAmountInput.disabled = true;
+
+
+  currentBetView.textContent = bet;
+  balance -= bet; updateBalanceUI();
+  resultBox.style.opacity = '0.95';
+
+
+  const finalSymbols = [chooseSymbol(), chooseSymbol(), chooseSymbol()];
+  if (window.__DEMO_WIN_SYMBOL){ finalSymbols[0]=finalSymbols[1]=finalSymbols[2]=window.__DEMO_WIN_SYMBOL; delete window.__DEMO_WIN_SYMBOL; }
+
+
+  const durations = [1500 + Math.random()*200, 1800 + Math.random()*300, 2000 + Math.random()*400];
+  const promises = [];
+
+
+  for (let r=0;r<REEL_COUNT;r++){
+    const strip = stripEls[r];
+    const idx = findTargetIndexInStrip(strip, finalSymbols[r].icon);
+    const windowCenterOffset = SYMBOL_H;
+    const translateY = - (idx * SYMBOL_H) + windowCenterOffset;
+    animateStripTo(strip, translateY, durations[r]);
+    promises.push(new Promise(resolve => setTimeout(()=> resolve({ reel:r, icon: finalSymbols[r].icon }), durations[r]+80)));
+  }
+
+
+  const results = await Promise.all(promises);
+  await new Promise(r => setTimeout(r, 120));
+  const centerSymbols = results.map(r => r.icon);
+  const payout = evaluatePayout(centerSymbols, bet);
+  if (payout > 0){ balance += payout; lastResult.textContent = `WIN +$${payout} (${centerSymbols.join(' ')})`; resultBox.style.boxShadow = '0 10px 40px rgba(55,255,122,0.12)'; }
+  else { lastResult.textContent = `LOSE −$${bet} (${centerSymbols.join(' ')})`; resultBox.style.boxShadow = 'none'; }
+  updateBalanceUI();
+
+
+  if (balance <= 0) { resultBox.innerHTML = 'Balance: $0 · You are out of credits. Click Reset Balance.'; }
+
+
+  setTimeout(()=> {
+    spinning = false; spinBtn.disabled = false; maxBetBtn.disabled = false; demoWin.disabled = false; resetBtn.disabled = false; betAmountInput.disabled = false;
+  }, 260);
+}
+
+
+function evaluatePayout(centerIcons, bet){
+  const [a,b,c] = centerIcons;
+  const findSym = icon => SYMBOLS.find(s => s.icon === icon);
+  if (a === b && b === c){
+    const sym = findSym(a); return bet * (sym ? sym.mult : 5);
+  }
+  if (a === b || b === c || a === c){
+    const symIcon = (a===b || a===c) ? a : b; const sym = findSym(symIcon); return bet * 2;
+  }
+  return 0;
+}
+
+
+spinBtn.addEventListener('click', spin);
+lever.addEventListener('click', ()=> { if (!spinning) spin(); });
+document.addEventListener('keydown', (e)=> { if (e.key==='Enter') spin(); });
+
+
+maxBetBtn.addEventListener('click', ()=> { betAmountInput.value = Math.max(1, Math.floor(balance)); currentBetView.textContent = betAmountInput.value; });
+betAmountInput.addEventListener('input', ()=> { const v = Math.max(1, Math.floor(Number(betAmountInput.value) || 1)); betAmountInput.value = v; currentBetView.textContent = v; });
+
+
+demoWin.addEventListener('click', ()=> { const sym = SYMBOLS.find(s => s.id==='7') || SYMBOLS[0]; window.__DEMO_WIN_SYMBOL = sym; if (!spinning) spin(); });
+resetBtn.addEventListener('click', ()=> { balance = 200; updateBalanceUI(); lastResult.textContent='—'; resultBox.style.boxShadow='none'; buildStrips(); });
+
+
+setInterval(()=>{ if (!spinning) buildStrips(); }, 25000);
+</script>
+</body>
+</html>
